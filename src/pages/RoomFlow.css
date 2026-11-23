@@ -1,0 +1,60 @@
+/* Catálogo e detalhes compartilham a paleta do Figma e a navegação do projeto. */
+.room-catalog, .room-details, .reservation-form, .payment-dialog { font-family: Mulish, sans-serif; }
+.catalog-hero { min-height: clamp(20rem, 46vw, 43rem); background-position: center; background-size: cover; display: grid; place-items: center; padding: 1rem; color: white; text-align: center; }
+.catalog-hero > div { width: min(100%, 53rem); padding: 1.5rem clamp(1rem, 6vw, 6rem); background: rgba(124, 106, 70, .77); }
+.catalog-hero h1 { font-size: clamp(2.5rem, 5vw, 4rem); margin: 0; }
+.catalog-hero p { margin: 1rem 0 1.5rem; }
+.catalog-hero a { display: inline-block; }
+.catalog-content, .room-detail-content { width: min(88%, 83rem); margin: clamp(1.5rem, 4vw, 4rem) auto; }
+.catalog-filters { display: flex; flex-wrap: wrap; align-items: end; justify-content: center; gap: .8rem 1rem; margin-bottom: 2rem; }
+.catalog-filters label { display: grid; gap: .35rem; }
+.catalog-filters input:not([type=checkbox]), .catalog-filters select { max-width: 100%; padding: .5rem; border: 1px solid #b4b4b4; font: inherit; background: white; }
+.catalog-filters input[type=number] { width: 6rem; }
+.catalog-filters .accessible-filter { display: flex; align-items: center; margin: .5rem 0; }
+.catalog-room { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); margin-bottom: 2rem; border: 1px solid #7c6a46; border-block-width: .65rem; border-radius: 1.4rem; overflow: hidden; }
+.catalog-room > div { grid-column: 2; text-align: center; align-self: center; padding: 1rem clamp(1rem, 3vw, 2.5rem); }
+.catalog-room > div:only-child { grid-column: 1 / -1; }
+.catalog-room-photo { display: block; width: 100%; height: 100%; min-height: 15rem; object-fit: cover; }
+.catalog-room h2, .room-details h1, .room-details h2, .reservation-heading h1 { color: #7c6a46; }
+.catalog-room p { margin: .5rem 0; }
+.room-strip { background: #e6ae38; text-align: center; color: #19150d; padding: .45rem; font-weight: 700; }
+.room-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem 1.5rem; margin-block: 1rem .25rem; }
+.room-actions .button, .reservation-form .button, .payment-dialog .button { background: #7c6a46; color: white; border-radius: 4px; padding: .6rem 1.35rem; }
+.room-details h1 { width: min(85%, 49rem); text-align: center; border-bottom: .35rem solid #7c6a46; padding-bottom: .7rem; margin: 2.5rem auto; font-size: clamp(2rem, 5vw, 3.6rem); }
+.room-gallery { position: relative; height: clamp(16rem, 52vw, 50rem); }
+.room-gallery > img { width: 100%; height: 100%; object-fit: cover; }
+.gallery-controls { position: absolute; inset: auto 0 1rem; display: flex; justify-content: center; gap: .9rem; }
+.gallery-controls button { background: transparent; border: 0; padding: .45rem 0; cursor: pointer; }
+.gallery-controls button::before { content: ''; display: block; width: clamp(2rem, 6vw, 5rem); height: .35rem; border-radius: .25rem; background: white; }
+.gallery-controls button[aria-pressed=true]::before { background: #201b14; }
+.room-details > .room-strip { margin-top: 2rem; }
+.room-detail-content { text-align: center; }
+.room-detail-content h2 { margin-top: 2rem; font-size: clamp(1.75rem, 4vw, 3.5rem); }
+.room-detail-content ul { list-style: none; margin: 1.5rem auto 3rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; max-width: 51rem; }
+.room-detail-content li { display: flex; align-items: center; text-align: left; gap: .65rem; }
+.room-detail-content li img { max-width: 2.8rem; object-fit: contain; flex: none; }
+.room-rate { text-align: left; font-weight: 700; font-size: 1.3rem; }
+.reservation-heading h1 { text-align: center; font-size: clamp(2rem, 5vw, 3.5rem); }
+.hotel-flow .reservation-form { background: white; border: 0; margin-inline: auto; max-width: 54rem; }
+.reservation-form > .flow-fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); margin-block: 1.4rem; }
+.reservation-amenities { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .65rem; padding-left: 1.2rem; }
+.hotel-flow .companion-check { display: flex; align-items: center; }
+.hotel-flow .companion-check input { width: auto; }
+/* O dialog nativo restringe o foco ao pagamento enquanto estiver aberto. */
+.payment-dialog { box-sizing: border-box; width: min(calc(100% - 2rem), 67rem); max-height: 90vh; border: 1px solid #babcc1; border-radius: 16px; padding: clamp(1rem, 6vw, 5rem); color: #253058; background: #f5f6f8; }
+.payment-dialog::backdrop { background: rgba(15, 14, 14, .65); }
+.payment-dialog form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: clamp(1rem, 7vw, 6rem); }
+.payment-dialog h2 { display: flex; align-items: center; gap: .65rem; margin-top: 1.5rem; }
+.payment-logo { width: 3.45rem; }
+.payment-dialog .payment-close { position: absolute; right: 1rem; top: .75rem; font-size: 1.6rem; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.payment-summary { align-self: center; padding: 1.35rem; border-radius: .9rem; color: #131a29; background: #d8e2ec; }
+.payment-summary dl { background: #e5eff7; margin: 0; padding: 1rem; border-radius: .7rem; display: grid; grid-template-columns: auto 1fr; gap: .6rem; }
+.payment-summary dd { margin: 0; }
+.payment-summary > p { margin-top: 1.35rem; padding-top: 1rem; border-top: 2px dashed #a7b5c8; }
+.payment-summary > img { float: right; }
+.payment-summary > strong { font-size: 1.5rem; color: #253058; }
+@media (max-width: 620px) {
+  .catalog-room { grid-template-columns: 1fr; }
+  .catalog-room > div { grid-column: 1; }
+  .catalog-room-photo { max-height: 19rem; }
+}

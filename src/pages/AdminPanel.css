@@ -1,0 +1,67 @@
+/* Páginas administrativas seguem a paleta e as fontes já usadas no hotel. */
+.admin-header { align-items: center; min-height: 6.5rem; }
+.admin-header .logo, .admin-header nav { margin-top: 0; padding-top: 0; }
+.admin-header nav a[aria-current=page] { color: var(--primary); font-weight: 700; }
+.admin-header .account-menu { width: auto; }
+.admin-header .account-menu summary img { mask: none; border-radius: 50%; }
+.admin-home .hero-content { min-height: 0; }
+.admin-home .hero-copy { padding-bottom: 2rem; }
+.admin-home .hero-photo { height: clamp(23rem, 46vw, 44rem); }
+.admin-content { width: min(90%, 74rem); margin-inline: auto; padding-block: clamp(2rem, 5vw, 5rem); }
+.admin-category-list { width: min(90%, 70rem); }
+.admin-panel h1:not(.hero h1) { color: var(--primary); text-align: center; margin: 0 0 clamp(2rem, 4vw, 4rem); font-family: Mulish, sans-serif; }
+.admin-panel .button { min-height: 2.5rem; padding: .55rem 1.35rem; font-weight: 700; border-radius: 0; }
+.admin-panel .admin-gold { background: #e6ae38; color: #241b0b; }
+.admin-notice { text-align: center; padding: .55rem 1rem; background: #f3eee2; }
+.admin-filters { display: flex; align-items: end; flex-wrap: wrap; gap: .75rem clamp(1rem, 4vw, 3rem); margin-block: 2.75rem; }
+.admin-filters label, .admin-form > label, .admin-pair label { display: grid; gap: .45rem; }
+.admin-content input:not([type=checkbox], [type=radio], [type=file]), .admin-content textarea, .admin-content select {
+  width: 100%; padding: .75rem 1rem; color: inherit; border: 1px solid #aaa; border-radius: 0; background: white; font: inherit;
+}
+.admin-content input[type=checkbox], .admin-content input[type=radio] { accent-color: var(--primary); }
+.admin-filters input[type=number] { width: 8rem; }
+.admin-room-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 2.7rem) clamp(.75rem, 2vw, 1.4rem); }
+.admin-room { border: 1px solid var(--primary); overflow-wrap: anywhere; }
+.admin-room h2 { margin: 0 0 1rem; background: #aa9c7d; padding: .38rem .65rem; text-align: center; font-size: 1.05rem; }
+.admin-strip { margin: 0; background: #e6ae38; padding: .3rem .6rem; color: #20180a; text-align: center; font-weight: 700; }
+.admin-room-body { padding: .8rem 1.1rem; }
+.admin-room-body p { margin-bottom: .4rem; }
+.admin-room-body .button { display: flex; width: max-content; margin: .8rem auto 0; }
+.admin-category-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.4rem, 5vw, 5rem); }
+.admin-category { border: 1px solid #b2a58b; text-align: center; overflow: hidden; }
+.admin-category > img { width: 100%; aspect-ratio: 1.62; object-fit: cover; display: block; }
+.admin-category > div { padding: 1.25rem 1rem 2rem; }
+.admin-category h2, .admin-associated h2 { color: var(--primary); font-size: clamp(1.4rem, 3vw, 2.2rem); }
+.admin-category p:not(.admin-strip) { margin: .8rem 0; }
+.admin-form { width: min(100%, 53rem); margin-inline: auto; display: grid; gap: clamp(1.15rem, 3vw, 2.2rem); }
+.admin-form input[readonly], .admin-form textarea[readonly] { color: #555; }
+.admin-form textarea { resize: vertical; }
+.admin-form fieldset { min-width: 0; padding: 0; border: 0; }
+.admin-form legend { margin-bottom: .6rem; }
+.admin-form .admin-inline { display: flex; flex-wrap: wrap; gap: .8rem 2rem; }
+.admin-inline label, .admin-content .admin-check { display: flex; align-items: center; gap: .4rem; }
+.admin-short { width: min(100%, 16rem); }
+.admin-pair { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+.admin-pair > label { flex: 0 1 39%; min-width: min(100%, 13rem); }
+.admin-beds label { display: grid; grid-template-columns: 7.5rem 5rem; align-items: center; gap: 1rem; margin-bottom: .3rem; }
+.admin-feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1rem; }
+.admin-feature-add { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; margin-top: 1rem; }
+.admin-feature-add button, .admin-photos button, .admin-delete button { color: var(--primary); border: 1px solid currentColor; background: white; padding: .5rem; }
+.admin-feature-add button:disabled { opacity: .6; }
+.admin-photos { display: flex; flex-wrap: wrap; gap: 1rem; }
+.admin-photos:empty { display: none; }
+.admin-photos img { display: block; width: min(13rem, 58vw); aspect-ratio: 1.65; object-fit: cover; border-radius: 4px; margin-bottom: .4rem; }
+.admin-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem 2rem; }
+.admin-delete { flex-basis: 100%; text-align: center; }
+.admin-delete p { margin-bottom: .5rem; }
+.admin-delete button + button { margin-left: .65rem; }
+.admin-associated { margin-top: 3rem; border: 1px solid #b2a58b; padding: clamp(1rem, 4vw, 3rem); }
+.admin-associated > h2 { text-align: center; margin-bottom: 1.4rem; }
+.admin-panel .hotel-flow { min-height: 0; }
+@media (max-width: 740px) {
+  .admin-room-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .admin-room-grid, .admin-category-grid { grid-template-columns: 1fr; }
+  .admin-home .hero-photo { height: 19rem; }
+}

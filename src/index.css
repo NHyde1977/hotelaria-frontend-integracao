@@ -1,0 +1,22 @@
+:root {
+  --primary: #7c6a46;
+  --text: #1c1c1c;
+  --surface: #fafafa;
+  --gutter: clamp(20px, 7.94vw, 120px);
+  font-family: Poppins, sans-serif;
+  color: var(--text);
+}
+* { box-sizing: border-box; }
+body, h1, h2, p, ul, blockquote { margin: 0; }
+img { display: block; }
+a { color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; }
+button, input, select { font: inherit; }
+button, select { cursor: pointer; }
+:focus-visible { outline: 2px solid #007d76; outline-offset: 3px; }
+.container { width: calc(100% - 2 * var(--gutter)); max-width: 1272px; margin-inline: auto; }
+.button {
+  display: inline-flex; justify-content: center; align-items: center;
+  border: 0; background: var(--primary); color: #fff; border-radius: 9px;
+}
+.button:hover { background-color: #685839; text-decoration: none; }

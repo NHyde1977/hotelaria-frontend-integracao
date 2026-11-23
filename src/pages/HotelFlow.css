@@ -1,0 +1,41 @@
+.hotel-flow {
+  max-width: 70rem;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: clamp(1rem, 5vw, 3rem);
+}
+
+.hotel-flow .flow-heading { margin-bottom: 2rem; }
+.hotel-flow .flow-heading h1 { margin: .65rem 0 .25rem; }
+.hotel-flow .flow-heading a { color: #80520b; text-decoration: underline; }
+.hotel-flow .flow-card {
+  min-width: 0;
+  margin-bottom: 1rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid #e3d9c7;
+  border-radius: .8rem;
+  background: #fffdfa;
+  overflow-wrap: anywhere;
+}
+.hotel-flow h2, .hotel-flow h3 { margin: 0 0 .75rem; }
+.hotel-flow p { margin: .55rem 0; }
+.hotel-flow .flow-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: .75rem 1rem;
+}
+.hotel-flow label { display: grid; gap: .3rem; margin-bottom: .75rem; }
+.hotel-flow input, .hotel-flow select {
+  width: 100%;
+  min-width: 0;
+  padding: .55rem .7rem;
+  border: 1px solid #9c9180;
+  border-radius: .35rem;
+  color: inherit;
+  background: white;
+  font: inherit;
+}
+.hotel-flow .button { margin-top: .5rem; padding: .6rem 1rem; }
+.hotel-flow .button:disabled { opacity: .55; cursor: default; }
+.hotel-flow .flow-error { color: #a12c21; }
+.hotel-flow .flow-stay { padding: 1rem 0; border-top: 1px solid #e3d9c7; }

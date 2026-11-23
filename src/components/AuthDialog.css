@@ -1,0 +1,50 @@
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+body:has(.auth-dialog[open]) { overflow: hidden; }
+.auth-dialog { width: min(1206px, calc(100% - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; background: #fffefc; color: #111; border: 0; border-radius: 17px; }
+.auth-dialog::backdrop { background: #17151099; }
+.auth-layout { min-height: min(754px, calc(100dvh - 32px)); position: relative; display: grid; grid-template-columns: 50.43% 1fr; }
+.register-dialog .auth-layout { grid-template-columns: 58.3% 1fr; }
+.auth-visual { position: relative; overflow: hidden; }
+.auth-visual img { position: absolute; max-width: none; }
+.login-dialog .auth-visual img { width: 164.05%; height: 132.4%; top: -27%; left: -17.78%; transform: scaleX(-1); }
+.register-dialog .auth-visual img { width: 213%; height: 197.8%; left: -48.6%; top: -62.8%; }
+.auth-panel { display: grid; align-items: center; padding: 48px clamp(20px, 7.5vw, 97px) 48px clamp(20px, 10vw, 136px); }
+.register-dialog .auth-panel { padding-left: clamp(20px, 3.35vw, 41px); }
+.auth-close { position: absolute; right: 14px; top: 9px; border: 0; background: transparent; color: var(--primary); font-size: 27px; line-height: 1; padding: 4px; }
+.auth-form { width: 100%; max-width: 365px; margin: 0 auto; display: flex; flex-direction: column; }
+.auth-welcome { margin: 0 0 19px; text-align: center; font: 400 14px Poppins, sans-serif; }
+.auth-switch { align-self: center; width: min(276px, 100%); min-height: 49px; padding: 8px 10px; border-radius: 32px; background: #ae9e7e; color: white; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; font-size: 13px; }
+.auth-switch a { display: grid; place-items: center; }
+.login-dialog .auth-switch a[aria-current] { background: url('/assets/imgRectangle79.svg') center / 100% 100% no-repeat; }
+.register-dialog .auth-switch a[aria-current] { background: url('/assets/register-imgRectangle79.svg') center / 100% 100% no-repeat; }
+.auth-description { color: #454545; margin: 43px 0 33px; font-size: 13px; line-height: 1.5; min-height: 38px; }
+.auth-form > label { font-size: 14px; margin-bottom: 9px; }
+.login-dialog .auth-form > label { font-weight: 700; color: #553400; }
+.auth-form > input, .password-field > input { width: 100%; min-height: 46px; border: 1px solid #e5ad3d; border-radius: 40px; background: #fdfdfd; color: #1c1c1c; padding: 0 25px; font-size: 13px; }
+.auth-form > input { margin-bottom: 24px; }
+.password-field { position: relative; }
+.password-field > input { padding-right: 56px; }
+.password-field button { position: absolute; top: 0; right: 12px; height: 100%; width: 36px; display: grid; place-items: center; border: 0; background: transparent; }
+.password-field button img { max-width: none; }
+.auth-options { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-top: 17px; font-size: 10px; }
+.auth-options label { display: flex; align-items: center; gap: 6px; }
+.auth-options input { margin: 0; }
+.auth-options div { display: grid; gap: 5px; justify-items: end; }
+.auth-options button { border: 0; background: transparent; color: inherit; padding: 0; }
+.auth-options button:hover { text-decoration: underline; }
+.auth-options .admin-option { color: #225689; }
+.auth-message { margin-top: 12px; font-size: 12px; color: #743b22; }
+.auth-submit { align-self: flex-end; border-radius: 35px; width: min(195px, 100%); min-height: 42px; margin-top: 29px; font-size: 13px; }
+.login-dialog .auth-submit { letter-spacing: .38em; font-size: 16px; }
+.register-dialog .auth-submit { margin-top: 45px; }
+.auth-submit:disabled { cursor: wait; opacity: .75; }
+
+@media (max-width: 680px) {
+  .auth-layout, .register-dialog .auth-layout { display: block; min-height: auto; }
+  .auth-visual { height: 160px; }
+  .login-dialog .auth-visual img, .register-dialog .auth-visual img { inset: 0; width: 100%; height: 100%; object-fit: cover; transform: none; }
+  .login-dialog .auth-visual img { transform: scaleX(-1); object-position: center 55%; }
+  .auth-panel, .register-dialog .auth-panel { padding: 28px 22px; }
+  .auth-close { border-radius: 50%; background: #fffefc; width: 35px; height: 35px; }
+  .auth-description { margin-block: 22px; min-height: auto; }
+}
