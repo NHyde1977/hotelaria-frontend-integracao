@@ -1,7 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { money } from '../data/roomCatalog.js';
-import { changeAdminStay, checkoutSummary, listAdminReservations, readAdminReservation, registerCheckoutBalance } from '../services/adminReservations.js';
+import {
+  changeAdminStay,
+  checkoutSummary,
+  listAdminReservations,
+  readAdminReservation,
+  registerCheckoutBalance,
+  aprovarPagamentoAdmin,
+  confirmarAgendamentoAdmin
+} from '../services/adminReservations.js';
 import { bookingStatus } from '../services/demoHotel.js';
 import { methods } from '../services/payments.js';
 import { asset } from '../utils/asset.js';
@@ -152,6 +160,133 @@ function ReservationDetails({ id }) {
     return () => controller.abort();
   }, [id]);
 
+  
+async function aprovarPagamento(pagamentoId) {
+  if (busy) return;
+
+  setBusy(true);
+  setError('');
+  setNotice('');
+
+  try {
+    const pagamento = await aprovarPagamentoAdmin(
+      pagamentoId
+    );
+
+    setBooking(previous => ({
+      ...previous,
+      payments: previous.payments.map(item =>
+        item.id === pagamento.id ? pagamento : item
+      )
+    }));
+
+    setNotice('Pagamento aprovado com sucesso.');
+
+    try {
+      let reserva = await readAdminReservation(id);
+
+      // Aguarda o processamento assíncrono pelo RabbitMQ.
+      for (
+        let tentativa = 0;
+        tentativa < 5 &&
+        reserva.status === 'PENDENTE_PAGAMENTO';
+        tentativa++
+      ) {
+        await new Promise(resolve =>
+          setTimeout(resolve, 1000)
+        );
+
+        reserva = await readAdminReservation(id);
+      }
+
+      setBooking(reserva);
+
+      if (reserva.status === 'CONFIRMADA') {
+        setNotice(
+          'Pagamento aprovado e reserva confirmada automaticamente.'
+        );
+      } else if (reserva.status === 'PENDENTE_PAGAMENTO') {
+        setNotice(
+          'Pagamento aprovado. Aguardando processamento da confirmação da reserva.'
+        );
+      }
+
+    } catch (failure) {
+      setNotice(
+        'Pagamento aprovado. Atualize a página para consultar a situação da reserva.'
+      );
+    }
+
+  } catch (failure) {
+    setError(failure.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+  async function confirmarAgendamento(agendamentoId) {
+    if (busy) return;
+
+    setBusy(true);
+    setError('');
+    setNotice('');
+
+    try {
+      await confirmarAgendamentoAdmin(agendamentoId);
+
+      setBooking(previous => ({
+        ...previous,
+        extras: previous.extras.map(item =>
+          item.id === agendamentoId
+            ? { ...item, status: 'CONFIRMADO' }
+            : item
+        )
+      }));
+
+      setNotice('Agendamento confirmado com sucesso.');
+
+      try {
+        const reserva = await readAdminReservation(id);
+        setBooking(reserva);
+      } catch (failure) {
+        setNotice(
+          'Agendamento confirmado. Atualize a página para consultar a situação atualizada.'
+        );
+      }
+
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+    async function finalizarReserva() {
+    if (busy) return;
+
+    setBusy(true);
+    setError('');
+    setNotice('');
+
+    try {
+      const reserva = await changeAdminStay(
+        id,
+        'finalizar'
+      );
+
+      setBooking(reserva);
+
+      setNotice(
+        'Reserva finalizada com sucesso.'
+      );
+
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function checkIn() {
     setBusy(true);
     setError('');
@@ -182,12 +317,154 @@ function ReservationDetails({ id }) {
       <section className="reservation-detail-section"><h2>Acompanhantes</h2>
         {booking.companions?.length ? <ul>{booking.companions.map((item) => <li key={item.id}>{item.name} · Check-in autorizado: {item.authorized ? 'Sim' : 'Não'}</li>)}</ul> : <p>Nenhum acompanhante cadastrado.</p>}
       </section>
-      {booking.extra && <section className="reservation-detail-section"><h2>Serviço extra</h2>
-        <p>{booking.extra.name} · {dateText(booking.extra.date)} às {booking.extra.time} · {money(booking.extra.total)}</p></section>}
+
+<section className="reservation-detail-section">
+  <h2>Pagamentos</h2>
+
+  {!booking.payments?.length && (
+    <p>Nenhum pagamento registrado.</p>
+  )}
+
+  {(booking.payments ?? []).map(payment => (
+    <div key={payment.id}>
+
+      <dl>
+        <dt>Identificador</dt>
+        <dd>{payment.id}</dd>
+
+        <dt>Tipo</dt>
+        <dd>{payment.type}</dd>
+
+        <dt>Forma de pagamento</dt>
+        <dd>
+          {methods[payment.method] ?? payment.method}
+        </dd>
+
+        <dt>Valor</dt>
+        <dd>{money(payment.amount)}</dd>
+
+        <dt>Status</dt>
+        <dd>{payment.status}</dd>
+
+        <dt>Data do pagamento</dt>
+        <dd>{dateText(payment.date)}</dd>
+      </dl>
+
+      {payment.status === 'PENDENTE' && (
+        <div className="admin-actions">
+          <button
+            className="button"
+            type="button"
+            disabled={busy}
+            onClick={() => aprovarPagamento(payment.id)}
+          >
+            {busy ? 'Aguarde...' : 'Aprovar pagamento'}
+          </button>
+        </div>
+      )}
+
+      <hr />
+
+    </div>
+  ))}
+</section>
+
+      <section className="reservation-detail-section">
+  <h2>Serviços extras agendados</h2>
+
+  {!booking.extras?.length && (
+    <p>Nenhum serviço extra agendado.</p>
+  )}
+
+  {(booking.extras ?? []).map(extra => (
+    <div key={extra.id}>
+
+      <h3>{extra.name}</h3>
+
+      <dl>
+        <dt>Identificador</dt>
+        <dd>{extra.id}</dd>
+
+        <dt>Data do agendamento</dt>
+        <dd>{dateText(extra.date)}</dd>
+
+        <dt>Horário de início</dt>
+        <dd>{extra.time?.slice(0, 5)}</dd>
+
+        <dt>Horário de término</dt>
+        <dd>{extra.endTime?.slice(0, 5)}</dd>
+
+        <dt>Quantidade de pessoas</dt>
+        <dd>{extra.guests}</dd>
+
+        <dt>Valor unitário</dt>
+        <dd>{money(extra.price)}</dd>
+
+        <dt>Status</dt>
+        <dd>{extra.status}</dd>
+      </dl>
+
+      {extra.status === 'PENDENTE' &&
+        booking.status === 'CONFIRMADA' && (
+          <div className="admin-actions">
+            <button
+              className="button"
+              type="button"
+              disabled={busy}
+              onClick={() => confirmarAgendamento(extra.id)}
+            >
+              {busy ? 'Aguarde...' : 'Confirmar agendamento'}
+            </button>
+          </div>
+        )}
+
+      <hr />
+
+    </div>
+  ))}
+</section>
       <div className="admin-actions">
-        {booking.status === 'CONFIRMADA' && <button className="button" type="button" disabled={busy} onClick={checkIn}>Check-in</button>}
-        {booking.status === 'EM_HOSPEDAGEM' && <button className="button" type="button" onClick={() => setCheckout(true)}>Check-out</button>}
-      </div>
+
+  {booking.status === 'CONFIRMADA' && (
+    <button
+      className="button"
+      type="button"
+      disabled={busy}
+      onClick={checkIn}
+    >
+      {busy ? 'Aguarde...' : 'Check-in'}
+    </button>
+  )}
+
+  {booking.status === 'EM_HOSPEDAGEM' && (
+    <button
+      className="button"
+      type="button"
+      disabled={busy}
+      onClick={() => setCheckout(true)}
+    >
+      Check-out
+    </button>
+  )}
+
+  {booking.status === 'CHECKOUT_REALIZADO' && (
+    <button
+      className="button"
+      type="button"
+      disabled={busy}
+      onClick={finalizarReserva}
+    >
+      {busy ? 'Aguarde...' : 'Finalizar reserva'}
+    </button>
+  )}
+
+  {booking.status === 'FINALIZADA' && (
+    <p role="status">
+      Hospedagem encerrada com sucesso.
+    </p>
+  )}
+
+</div>
       {checkout && <CheckoutDialog booking={booking} onClose={() => setCheckout(false)} onComplete={(value) => {
         setBooking(value); setCheckout(false); setNotice('Check-out realizado.');
       }} />}

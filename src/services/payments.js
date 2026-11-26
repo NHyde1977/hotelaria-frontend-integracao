@@ -1,4 +1,5 @@
 import { payBooking, readHotel, updatePayment } from './demoHotel.js';
+import { apiRequest } from './api.js';
 
 // O proxy do Vite é opcional. Sem ele, o fluxo usa o mesmo pagamento simulado do projeto.
 export const gatewayEnabled = import.meta.env.DEV && import.meta.env.VITE_USE_PAYMENTS_GATEWAY === 'true';
@@ -51,4 +52,79 @@ export async function submitPayment(user, bookingId, method, consultOnly = false
   if (!payment.id || payment.reserva_id !== bookingId || payment.tipo !== 'TOTAL' ||
       Number(payment.valor) !== booking.total / 100) throw new Error('O gateway retornou um pagamento incompatível.');
   return updatePayment(user, bookingId, payment);
+}
+
+
+export async function listarPagamentosReserva(reservaId, token) {
+  const pagamentos = await apiRequest(
+    `/pagamentos/reserva/${encodeURIComponent(reservaId)}`,
+    { token }
+  );
+
+  if (!Array.isArray(pagamentos)) {
+    throw new Error('Lista de pagamentos inválida.');
+  }
+
+  return pagamentos;
+}
+
+
+export function adaptarPagamento(pagamento) {
+  return {
+    id: pagamento.id,
+    reservationId: pagamento.reserva_id,
+    amount: Math.round(Number(pagamento.valor) * 100),
+    type: pagamento.tipo,
+    method: pagamento.metodo,
+    status: pagamento.status,
+    date: pagamento.data_pagamento
+  };
+}
+
+
+export async function criarPagamentoIntegral(user, booking) {
+  if (booking.status !== 'PENDENTE_PAGAMENTO') {
+    throw new Error('Reserva indisponível para pagamento.');
+  }
+
+  const valor = booking.total / 100;
+
+  if (!Number.isFinite(valor) || valor <= 0) {
+    throw new Error('Valor da hospedagem inválido.');
+  }
+
+  const pagamentos = await listarPagamentosReserva(
+    booking.id,
+    user.token
+  );
+
+  let pagamento = pagamentos.find(item =>
+    item.tipo === 'TOTAL' &&
+    Number(item.valor) === valor &&
+    ['PENDENTE', 'APROVADO'].includes(item.status)
+  );
+
+  if (!pagamento) {
+    pagamento = await apiRequest('/pagamentos', {
+      method: 'POST',
+      token: user.token,
+      body: {
+        reserva_id: booking.id,
+        valor,
+        tipo: 'TOTAL',
+        metodo: 'CREDITO'
+      }
+    });
+  }
+
+  if (
+    !pagamento.id ||
+    pagamento.reserva_id !== booking.id ||
+    pagamento.tipo !== 'TOTAL' ||
+    Number(pagamento.valor) !== valor
+  ) {
+    throw new Error('Pagamento incompatível com a reserva.');
+  }
+
+  return adaptarPagamento(pagamento);
 }
