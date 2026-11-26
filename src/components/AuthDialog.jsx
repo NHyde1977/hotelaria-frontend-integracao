@@ -29,12 +29,19 @@ export default function AuthDialog({ register, admin, registered, navigationStat
     setMessage('');
     try {
       const error = await onAuthenticate({
-        register, admin, name, email: data.get('email').trim().toLowerCase(),
-        password: data.get('password'), remember: data.has('remember'),
-      });
+  register,
+  admin,
+  name,
+  email: data.get('email').trim().toLowerCase(),
+  password: data.get('password'),
+  remember: data.has('remember'),
+  cpf: data.get('cpf'),
+  birthDate: data.get('birthDate'),
+  sex: data.get('sex'),
+});
       if (error) setMessage(error);
     } catch {
-      setMessage('O acesso de demonstração está indisponível. Abra o projeto no endereço local indicado pelo terminal.');
+      setMessage('Não foi possível realizar a autenticação. Tente novamente.');
     } finally {
       setBusy(false);
     }
@@ -55,16 +62,54 @@ export default function AuthDialog({ register, admin, registered, navigationStat
             <Link to="/login" state={navigationState} replace aria-current={register || admin ? undefined : 'page'}>Login</Link>
             {!admin && <Link to="/cadastro" state={navigationState} replace aria-current={register ? 'page' : undefined}>Registrar</Link>}
           </nav>
-          <p className="auth-description">{admin ? 'Entre com as credenciais administrativas de demonstração.' : register ? 'Crie sua conta para acessar a área do hóspede.' : 'Entre com seu e-mail e senha para acessar a área do hóspede.'}</p>
+          <p className="auth-description">{admin ? 'Entre com suas credenciais administrativas.' : register ? 'Crie sua conta para acessar a área do hóspede.' : 'Entre com seu e-mail e senha para acessar a área do hóspede.'}</p>
           <label htmlFor="auth-email">E-mail</label>
-          <input id="auth-email" name="email" type="email" autoComplete="email" placeholder={register ? 'sarahsantos@gmail.com' : 'carlos.sf@gmail.com'} maxLength={254} required autoFocus />
+          <input id="auth-email" name="email" type="email" autoComplete="email" placeholder={register ? 'sarahsantos@gmail.com' : 'carlos.sf@gmail.com'} maxLength={150} required autoFocus />
           {register && <>
-            <label htmlFor="auth-name">Nome de Usuário</label>
-            <input id="auth-name" name="name" autoComplete="nickname" placeholder="Sarah Santos" maxLength={60} required />
-          </>}
+  <label htmlFor="auth-name">Nome completo</label>
+  <input
+    id="auth-name"
+    name="name"
+    autoComplete="name"
+    placeholder="Sarah Santos"
+    minLength={2}
+    maxLength={100}
+    required
+  />
+
+  <label htmlFor="auth-cpf">CPF</label>
+  <input
+    id="auth-cpf"
+    name="cpf"
+    type="text"
+    inputMode="numeric"
+    placeholder="Somente números"
+    pattern="[0-9]{11}"
+    maxLength={11}
+    required
+  />
+
+  <label htmlFor="auth-birthDate">Data de nascimento</label>
+  <input
+    id="auth-birthDate"
+    name="birthDate"
+    type="date"
+    max={new Date().toLocaleDateString('sv-SE')}
+    required
+  />
+
+  <label htmlFor="auth-sex">Sexo</label>
+  <select id="auth-sex" name="sex" defaultValue="" required>
+    <option value="" disabled>Selecione</option>
+    <option value="MASCULINO">Masculino</option>
+    <option value="FEMININO">Feminino</option>
+    <option value="OUTRO">Outro</option>
+    <option value="NAO_INFORMADO">Prefiro não informar</option>
+  </select>
+</>}
           <label htmlFor="auth-password">Senha</label>
           <div className="password-field">
-            <input id="auth-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete={register ? 'new-password' : 'current-password'} placeholder="••••••" minLength={register ? 6 : undefined} maxLength={128} required />
+            <input id="auth-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete={register ? 'new-password' : 'current-password'} placeholder="••••••" minLength={register ? 8 : undefined} maxLength={72} required />
             <button type="button" aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'} aria-pressed={showPassword} onClick={() => setShowPassword(!showPassword)}>
               <img alt="" src={asset(register ? 'register-imgGroup.svg' : 'imgGroup.svg')} />
             </button>

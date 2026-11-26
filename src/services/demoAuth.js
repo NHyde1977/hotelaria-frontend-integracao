@@ -1,10 +1,24 @@
-const sessionKey = 'vista-do-paraiso.demo-session';
-const accounts = new Map();
+import { apiRequest } from './api.js';
+
+const sessionKey = 'vista-do-paraiso.session';
 
 export function readSession() {
   try {
-    const user = JSON.parse(localStorage.getItem(sessionKey) ?? sessionStorage.getItem(sessionKey));
-    return typeof user?.name === 'string' && typeof user.email === 'string' ? user : null;
+    const user = JSON.parse(
+      localStorage.getItem(sessionKey) ??
+      sessionStorage.getItem(sessionKey)
+    );
+
+    if (!user?.id || !user?.token || !user?.expiresAt) {
+      return null;
+    }
+
+    if (Date.now() >= user.expiresAt) {
+      saveSession(null);
+      return null;
+    }
+
+    return user;
   } catch {
     return null;
   }
@@ -13,35 +27,79 @@ export function readSession() {
 export function saveSession(user, remember) {
   localStorage.removeItem(sessionKey);
   sessionStorage.removeItem(sessionKey);
+
   if (user) {
     const storage = remember ? localStorage : sessionStorage;
     storage.setItem(sessionKey, JSON.stringify(user));
   }
 }
 
-async function fingerprint(value) {
-  const bytes = new TextEncoder().encode(value);
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
-  return Array.from(new Uint8Array(digest)).join(',');
-}
+export async function authenticateDemo({
+  register,
+  admin,
+  name,
+  email,
+  password,
+  cpf,
+  birthDate,
+  sex
+}) {
+  try {
+    if (register) {
+      await apiRequest('/usuarios', {
+        method: 'POST',
+        body: {
+          nome: name,
+          email,
+          senha: password,
+          cpf,
+          data_nascimento: birthDate,
+          sexo: sex
+        }
+      });
 
-export async function authenticateDemo({ register, admin, name, email, password }) {
-  const adminEmail = 'admin@vistadoparaiso.com';
-  if (admin) {
-    return email === adminEmail && password === 'admin123'
-      ? { user: { name: 'Administrador', email, role: 'admin' } }
-      : { error: 'Credenciais administrativas inválidas.' };
+      return { success: true };
+    }
+
+    const result = await apiRequest('/auth/login', {
+      method: 'POST',
+      body: {
+        email,
+        senha: password
+      }
+    });
+
+    const usuario = result.usuario;
+    const roles = usuario.roles || [];
+    const isAdmin = roles.includes('ADMIN');
+
+    if (admin && !isAdmin) {
+      return {
+        error: 'Este usuário não possui permissão administrativa.'
+      };
+    }
+
+    if (!admin && !roles.includes('HOSPEDE')) {
+      return {
+        error: 'Utilize a opção de login administrativo.'
+      };
+    }
+
+    return {
+      user: {
+        id: usuario.id,
+        name: usuario.nome,
+        email: usuario.email,
+        role: isAdmin ? 'admin' : 'guest',
+        roles,
+        token: result.token,
+        expiresAt: Date.now() + 60 * 60 * 1000
+      }
+    };
+
+  } catch (error) {
+    return {
+      error: error.message || 'Não foi possível realizar a autenticação.'
+    };
   }
-  const isDemoAccount = email === 'carlos.sf@gmail.com';
-  if (register) {
-    const digest = await fingerprint(password);
-    if (isDemoAccount || email === adminEmail || accounts.has(email)) return { error: 'Este e-mail já está cadastrado.' };
-    const user = { name, email };
-    accounts.set(email, { user, digest });
-    return { user };
-  }
-  if (isDemoAccount && password === 'demo123') return { user: { name: 'Carlos', email } };
-  const account = accounts.get(email);
-  if (account && account.digest === await fingerprint(password)) return { user: account.user };
-  return { error: 'E-mail ou senha inválidos.' };
 }
