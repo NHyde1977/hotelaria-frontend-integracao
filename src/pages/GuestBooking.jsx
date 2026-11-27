@@ -339,7 +339,7 @@ const operacoesComplementaresIntegradas = false;
 )}
     {(current ? [current] : room ? [] : bookings).map((booking) => <article className="flow-card" key={booking.id}>
       <h2>{booking.roomName}</h2>
-      <p><strong>{bookingStatus[booking.status]}</strong> · {formatDate(booking.checkIn)} a {formatDate(booking.checkOut)} · {booking.guests} hóspede(s)</p>
+      <p><strong>{bookingStatus[booking.status] ?? booking.status}</strong> · {formatDate(booking.checkIn)} a {formatDate(booking.checkOut)} · {booking.guests} hóspede(s)</p>
       <p>Reserva {booking.id}</p>
       {current && <>
         <p>Número de diárias: {(Date.parse(booking.checkOut) - Date.parse(booking.checkIn)) / 86400000}</p>

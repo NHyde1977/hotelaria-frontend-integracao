@@ -23,6 +23,8 @@ export const bookingStatus = {
   CONFIRMADA: 'Confirmada',
   EM_HOSPEDAGEM: 'Em hospedagem',
   CHECKOUT_REALIZADO: 'Check-out realizado',
+  FINALIZADA: 'Finalizada',
+  CANCELADA: 'Cancelada',
 };
 
 export function readHotel() {
